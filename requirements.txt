@@ -1,0 +1,24 @@
+# Core Deep Learning & Model
+tensorflow==2.20.0
+
+# Image Processing
+opencv-python>=4.10.0.84,<4.11
+Pillow>=10.4.0,<11.0
+numpy>=1.26.4,<3.0
+matplotlib>=3.9.0,<3.10
+pandas
+openpyxl>=3.1.5
+
+# Web Framework
+flask==2.3.2
+Flask-MySQLdb==2.0.0
+werkzeug==2.3.7
+PyMySQL>=1.1.1
+
+# File and Utility
+gunicorn==21.2.0  # optional, useful for deployment
+python-dotenv==1.0.0
+
+# For saving and plotting history
+scikit-learn>=1.5.0,<1.6
+seaborn==0.12.2

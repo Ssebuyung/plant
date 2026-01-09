@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoffeeGuard AI — Leaf Disease Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root{
+      --green-900:#0b3d2e;  --green-800:#115941;  --green-700:#166d4f;
+      --green-500:#2ecc71;  --green-400:#3dd087;  --green-300:#6ee7b7;
+      --mint:#eafff3;
+      --ink:#0f172a; --ink-2:#1f2937; --muted:#94a3b8; --white:#fff;
+      --card: rgba(255,255,255,.10); --glass:rgba(255,255,255,.08);
+      --shadow:0 20px 60px rgba(0,0,0,.20);
+      --radius:16px;
+      --hero-img:url('https://images.unsplash.com/photo-1611224885990-2401b1b360bf?q=80&w=1600&auto=format&fit=crop');
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--white);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #1b4332 0%, #0b2820 55%, #071a14 100%);
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+      padding-bottom:84px;
+    }
+
+    .nav{position:sticky; top:0; z-index:20; backdrop-filter:saturate(1.2) blur(10px);
+      background:linear-gradient(0deg, rgba(5,20,14,.45), rgba(5,20,14,.45));
+      border-bottom:1px solid rgba(255,255,255,.08)}
+    .nav-inner{max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px}
+    .brand i{color:var(--green-400)}
+    .nav a{color:#e5f7ee; text-decoration:none; font-weight:600; opacity:.9}
+    .nav a:hover{opacity:1; color:var(--green-300)}
+    .nav ul{display:flex; gap:18px; list-style:none; margin:0; padding:0}
+
+    .hero{position:relative; isolation:isolate;}
+    .hero::before{content:""; position:absolute; inset:0; z-index:-2;
+      background:linear-gradient( to bottom, rgba(3,17,12,.65), rgba(3,17,12,.85) 60%, rgba(3,17,12,1) ), var(--hero-img);
+      background-size:cover; background-position:center; filter:saturate(1.1) contrast(1.05)}
+    .hero-inner{max-width:1100px; margin:0 auto; padding:72px 20px 48px; text-align:center}
+    .eyebrow{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.4px; background:rgba(46,204,113,.15); color:#dbffe9; border:1px solid rgba(46,204,113,.35)}
+    .h1{font-family:Poppins, Inter, sans-serif; font-size:clamp(34px, 6vw, 56px); line-height:1.05; margin:14px auto 10px; max-width:12ch;}
+    .sub{max-width:60ch; margin:0 auto 26px; color:#d9ffea; opacity:.92}
+    .cta{display:inline-flex; gap:12px; flex-wrap:wrap; justify-content:center}
+    .btn{appearance:none; border:none; cursor:pointer; padding:14px 22px; border-radius:12px; font-weight:800; letter-spacing:.2px; transition:transform .12s ease, box-shadow .2s ease, background .2s ease}
+    .btn-primary{background:linear-gradient(180deg, var(--green-500), #22c55e); color:#04210f; box-shadow:0 15px 35px rgba(34,197,94,.35)}
+    .btn-primary:hover{transform:translateY(-1px)}
+    .btn-ghost{background:transparent; color:#eafff3; border:1px solid rgba(255,255,255,.18)}
+
+    /* Dropdown Styling */
+    select {
+      background-color: rgba(255, 255, 255, 0.1); /* semi-transparent dark bg */
+      color: #eafff3; /* light text */
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      appearance: none; /* removes default arrow */
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      outline: none;
+      transition: all 0.2s ease-in-out;
+    }
+
+    /* Dropdown focus effect */
+    select:focus {
+      border-color: var(--green-300);
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.5);
+    }
+
+    /* Dropdown option styling */
+    select option {
+      background: #0b3d2e; /* deep green */
+      color: #ffffff;
+      padding: 10px;
+    }
+
+    section{scroll-margin-top:80px}
+    .section{max-width:1100px; margin:0 auto; padding:56px 20px}
+    .section h2{font-family:Poppins,Inter,sans-serif; font-size:clamp(24px, 4vw, 36px); margin:0 0 22px}
+    .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+    .step{background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06)); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:22px; box-shadow:var(--shadow); text-align:center}
+    .step .icon{width:54px; height:54px; border-radius:14px; display:grid; place-items:center; margin:0 auto 14px; background:rgba(46,204,113,.18); border:1px solid rgba(46,204,113,.35)}
+    .step h3{margin:6px 0 8px}
+    .step p{color:#e4fff2; opacity:.9; margin:0}
+
+    .card{background:var(--glass); border:1px solid rgba(255,255,255,.14); border-radius:20px; box-shadow:var(--shadow); padding:24px}
+    .grid{display:grid; grid-template-columns:1.1fr .9fr; gap:20px; align-items:center}
+
+    .drop{border:2px dashed rgba(255,255,255,.35); border-radius:16px; padding:20px; text-align:center; transition:border-color .2s ease, background .2s ease}
+    .drop.dragover{border-color:var(--green-300); background:rgba(110,231,183,.12)}
+    input[type=file]{display:none}
+    .btn-file{display:inline-flex; align-items:center; gap:10px; padding:12px 16px; background:#fff; color:#0b1b13; border-radius:10px; font-weight:800; border:none; box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    .meta{font-size:13px; opacity:.9; margin-top:8px}
+
+    .preview{display:none; margin-top:14px}
+    .preview img{width:min(460px,100%); border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,.35)}
+    .actions{margin-top:16px; display:flex; gap:12px; flex-wrap:wrap}
+    label{font-weight:600; display:block; margin-top:12px}
+    select{margin-top:4px; width:100%; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); color:#fff}
+
+    .toast{display:none; margin-top:14px; padding:12px 14px; background:#1e7f53; border:1px solid rgba(255,255,255,.18); border-radius:10px; font-weight:700}
+    footer{padding:34px 16px; text-align:center; color:#d6ffe9; background:rgba(0,0,0,.2); border-top:1px solid rgba(255,255,255,.08)}
+    .social a{color:#eafff3; margin:0 8px}
+    .bottomBar{position:fixed; z-index:30; left:0; right:0; bottom:0; background:var(--glass); border-top:1px solid rgba(255,255,255,.14); backdrop-filter:saturate(1.2) blur(10px)}
+    .bottomBar .inner{max-width:1100px; margin:0 auto; padding:10px 14px; display:flex; gap:10px}
+    .bottomBtn{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.14); font-weight:800}
+    .bottomBtn i{font-size:18px}
+    @media (max-width:900px){ .grid{grid-template-columns:1fr} .steps{grid-template-columns:1fr} .bottomBar .inner{padding:8px 10px} }
+
+    /* Mobile: stack Choose image and Use Camera with spacing */
+    @media (max-width: 640px){
+      .drop .btn-file{ width:100%; justify-content:center; }
+      #cameraBtn{ margin-left:0 !important; margin-top:12px; }
+    }
+
+    /* Focused mode: show only the classifier/results */
+    .focus-only .nav,
+    .focus-only .hero,
+    .focus-only #how,
+    .focus-only footer{ display:none !important; }
+    .focus-only .section#classifier{ padding-top:24px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/index"><i class="fa-solid fa-leaf"></i> CoffeeGuard&nbsp;AI</a>
+      <nav>
+        <ul>
+          <li><a href="/index">Home</a></li>
+          <li><a href="/about2">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <span class="eyebrow"><i class="fa-solid fa-sparkles"></i> AI Powered</span>
+      <h1 class="h1">Coffee Disease <br/> Detection</h1>
+      <!-- <p class="sub">Snap a photo of your plant leaf and get an instant health check.</p> -->
+      <div class="cta">
+        <a class="btn btn-primary" id="tryNowBtn" href="#classifier"><i class="fa-solid fa-cloud-arrow-up"></i> Try Now</a>
+        <a class="btn btn-ghost" href="#how"><i class="fa-solid fa-circle-question"></i> How it works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="icon"><i class="fa-solid fa-camera"></i></div><h3>Click a Pic</h3><p>Take a clear photo of a single leaf.</p></div>
+      <div class="step"><div class="icon"><i class="fa-solid fa-cloud-arrow-up"></i></div><h3>Upload on CoffeeGuard</h3><p>Drop it below or choose from your gallery.</p></div>
+      <div class="step"><div class="icon"><i class="fa-solid fa-list-check"></i></div><h3>Get a Quick Report</h3><p>We analyze and show results instantly.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="classifier" style="display:none">
+    <div class="card">
+      <div class="grid">
+        <!-- Left Form -->
+        <div>
+          <h2 style="margin-top:0">Coffee Disease Classifier</h2>
+          <form id="uploadForm" autocomplete="off">
+            <label class="drop" id="dropZone" for="fileInput">
+              <div>
+                <button type="button" class="btn-file" id="pickBtn"><i class="fa-solid fa-upload"></i> Choose image</button>
+                <button type="button" class="btn-file" id="cameraBtn" style="margin-left:8px"><i class="fa-solid fa-camera"></i> Use Camera</button>
+                <p id="fileHint" class="meta">JPG, PNG, WEBP, or HEIC up to 10MB • Drag & drop supported</p>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" />
+              <div class="preview" id="preview">
+                <img id="previewImg" alt="Selected image preview" />
+              </div>
+            </label>
+
+            <div id="cameraWrap" style="display:none; margin:12px 0">
+              <video id="camera" autoplay playsinline style="width:100%; border-radius:12px; box-shadow:var(--shadow); aspect-ratio:4/3; object-fit:cover;"></video>
+              <div class="actions" style="margin-top:10px">
+                <button type="button" class="btn btn-primary" id="snapBtn"><i class="fa-solid fa-circle-dot"></i> Capture</button>
+                <button type="button" class="btn btn-ghost" id="stopCamBtn"><i class="fa-solid fa-stop"></i> Stop Camera</button>
+              </div>
+            </div>
+
+            <!-- Meta Inputs -->
+            <label for="soil">Soil Type</label>
+            <select id="soil" name="soil" required>
+              <option value="">-- Select Soil --</option>
+              <option value="Loamy">Loamy</option>
+              <option value="Sandy">Sandy</option>
+              <option value="Clayey">Clayey</option>
+            </select>
+
+            <label for="weather">Weather Condition</label>
+            <select id="weather" name="weather" required>
+              <option value="">-- Select Weather --</option>
+              <option value="Sunny">Sunny</option>
+              <option value="Rainy">Rainy</option>
+              <option value="Humid">Humid</option>
+              <option value="Cloudy">Cloudy</option>
+            </select>
+
+            <div class="actions">
+              <button id="predictBtn" class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Predict</button>
+              <button id="clearBtn" class="btn btn-ghost" type="button"><i class="fa-solid fa-eraser"></i> Clear</button>
+            </div>
+            <div class="toast" id="alertBox"></div>
+          </form>
+        </div>
+
+        <!-- Right Image removed to keep interface clean before prediction -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Inline Result Section (Single-Page Result) -->
+  <section class="section" id="inlineResult" style="display:none">
+    <div class="card">
+      <div class="grid">
+        <div>
+          <img id="resultImageR" class="shot" alt="Leaf image" style="width:100%; border-radius:14px; box-shadow:var(--shadow); aspect-ratio:4/3; object-fit:cover;"/>
+        </div>
+        <div>
+          <h2 style="margin:0 0 6px; font-size:24px; font-weight:700;">Prediction Result</h2>
+          <div id="tsR" class="meta"></div>
+          <p class="meta" style="margin:18px 0 8px; font-size:large"><strong>Predicted Class:</strong></p>
+          <div id="clsWrapR" class="badge" style="margin-bottom:12px; font-size:22px; padding:10px 16px;">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="clsR" style="font-size:14px; font-weight:900;">—</span>
+          </div>
+          <div style="margin:8px 0 4px">
+            <h3 style="color:#fff; font-size:20px;">Severity Level</h3>
+            <p id="severityR" class="meta" style="font-size:18px;"></p>
+          </div>
+          <div id="diseaseGuideR" style="margin-top:18px"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+            <button class="btn btn-primary" id="newScanBtn"><i class="fa-solid fa-arrow-left"></i> New Scan</button>
+            <button class="btn btn-ghost" id="clearResultBtn"><i class="fa-solid fa-eraser"></i> Clear result</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="social">
+      <a href="#"><i class="fab fa-facebook-square"></i></a>
+      <a href="#"><i class="fab fa-twitter-square"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-github-square"></i></a>
+    </div>
+    <div style="opacity:.8; font-size:13px; margin-top:8px">© 2025 CoffeeGuard AI. All rights reserved.</div>
+  </footer>
+
+  <nav class="bottomBar">
+    <div class="inner">
+      <button id="barPick" type="button" class="bottomBtn"><i class="fa-solid fa-image"></i><span>Choose</span></button>
+      <button id="barCamera" type="button" class="bottomBtn"><i class="fa-solid fa-camera"></i><span>Camera</span></button>
+      <button id="barHistory" type="button" class="bottomBtn"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+    </div>
+  </nav>
+
+  <script>
+  const fileInput = document.getElementById('fileInput');
+  const preview = document.getElementById('preview');
+  const previewImg = document.getElementById('previewImg');
+  const dropZone = document.getElementById('dropZone');
+  const alertBox = document.getElementById('alertBox');
+  const predictBtn = document.getElementById('predictBtn');
+  const pickBtn = document.getElementById('pickBtn');
+  const cameraBtn = document.getElementById('cameraBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const form = document.getElementById('uploadForm');
+  const fileHint = document.getElementById('fileHint');
+  const cameraWrap = document.getElementById('cameraWrap');
+  const camera = document.getElementById('camera');
+  const snapBtn = document.getElementById('snapBtn');
+  const stopCamBtn = document.getElementById('stopCamBtn');
+  const barPick = document.getElementById('barPick');
+  const barCamera = document.getElementById('barCamera');
+  const barHistory = document.getElementById('barHistory');
+  const inlineResult = document.getElementById('inlineResult');
+  const resultImageR = document.getElementById('resultImageR');
+  const clsR = document.getElementById('clsR');
+  const clsWrapR = document.getElementById('clsWrapR');
+  const tsR = document.getElementById('tsR');
+  const severityR = document.getElementById('severityR');
+  const diseaseGuideR = document.getElementById('diseaseGuideR');
+  const newScanBtn = document.getElementById('newScanBtn');
+  const clearResultBtn = document.getElementById('clearResultBtn');
+  const tryNowBtn = document.getElementById('tryNowBtn');
+
+  let camStream = null;
+  let capturedFile = null;
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    // hide the hint once a file is selected
+    fileHint.style.display = "none";
+  } else {
+    // show the hint again if file is cleared
+    fileHint.style.display = "block";
+  }
+});
+
+  function showAlert(msg, bg="#1e7f53"){ 
+    alertBox.textContent = msg; 
+    alertBox.style.backgroundColor = bg; 
+    alertBox.style.display = 'block'; 
+  }
+  function hideAlert(){ alertBox.style.display='none'; }
+
+  function isValidFile(file){
+    if(!file) return false;
+    const allowedMimes = ['image/jpeg','image/png','image/jpg','image/webp','image/heic','image/heif'];
+    const mime = file.type || '';
+    let ok = allowedMimes.includes(mime);
+    if(!ok){
+      const name = (file.name || '').toLowerCase();
+      const allowedExts = ['.jpg','.jpeg','.png','.webp','.heic','.heif'];
+      ok = allowedExts.some(ext => name.endsWith(ext));
+    }
+    if(!ok){
+      showAlert('Only JPG, PNG, WEBP, HEIC images are allowed.', '#b91c1c');
+      return false;
+    }
+    if(file.size > 10*1024*1024){
+      showAlert('File too large (max 10MB).', '#b91c1c');
+      return false;
+    }
+    return true;
+  }
+
+  function setPreview(file){
+    const url = URL.createObjectURL(file);
+    previewImg.src = url;
+    preview.style.display = 'block';
+    pickBtn.style.display = 'none';   // 🔥 Hide "Choose image" after upload
+    previewImg.onload = () => URL.revokeObjectURL(url);
+  }
+
+  // Drag & Drop
+  dropZone.addEventListener('drop', e => { 
+    e.preventDefault(); 
+    e.stopPropagation(); 
+    dropZone.classList.remove('dragover'); 
+    const file = e.dataTransfer.files?.[0]; 
+    if(isValidFile(file)){ 
+      fileInput.files = e.dataTransfer.files; 
+      setPreview(file); 
+      hideAlert(); 
+      enterFocusMode();
+    } 
+  });
+
+  function showInlineResult(data){
+    inlineResult.style.display = 'block';
+    resultImageR.src = data.image_url;
+    clsR.textContent = data.predicted_class;
+    tsR.textContent = 'Generated locally • ' + new Date().toLocaleString();
+    severityR.textContent = data.severity || '—';
+
+    const lower = String(data.predicted_class || '').toLowerCase();
+    clsWrapR.classList.remove('ok','warn','err');
+    if(lower.includes('healthy')){ clsWrapR.classList.add('ok'); }
+    else if(lower.includes('stress')){ clsWrapR.classList.add('warn'); }
+    else { clsWrapR.classList.add('err'); }
+
+    const guideMap = {
+      'Coffee__Leaf_rust': {
+        title: 'Coffee Leaf Rust (Yellow-orange powder on leaves)',
+        identify: [
+          'Yellow or orange powdery spots on the underside of leaves',
+          'Leaves fall off early → reduced yield'
+        ],
+        visual: 'Picture of coffee leaf showing orange rust spots.',
+        practicesTitle: 'Cultural Practices',
+        practices: [
+          'Plant resistant varieties (e.g., Ruiru 11, Catimor, Castillo).',
+          'Prune and space trees well for air flow.',
+          'Remove and burn infected leaves.',
+          'Regulate shade trees to reduce humidity.'
+        ]
+      },
+      'Coffee__Miner': {
+        title: 'Coffee Miner (Tiny insect that eats leaf from inside)',
+        identify: [
+          'Small brown trails or mines inside the leaf.',
+          'Leaves dry and fall off.'
+        ],
+        visual: 'Leaf showing mining trails.',
+        practicesTitle: 'Cultural Practices',
+        practices: [
+          'Regularly remove and destroy infested leaves.',
+          'Keep field clean — burn fallen leaves.',
+          'Use shade trees to reduce pest buildup.'
+        ]
+      },
+      'Coffee__Phoma': {
+        title: 'Coffee Phoma (Black lesions on branches and berries)',
+        identify: [
+          'Dark or black spots on branches or green berries.',
+          'Twigs die back from the tip.'
+        ],
+        visual: 'Branch showing black spots.',
+        practicesTitle: 'Cultural Practices',
+        practices: [
+          'Prune diseased twigs and burn them.',
+          'Keep the plantation well-drained.',
+          'Avoid injury to stems and berries.'
+        ]
+      }
+    };
+    const g = guideMap[String(data.predicted_class || '')];
+    if(g){
+      const identifyList = g.identify.map(i => `<li>${i}</li>`).join('');
+      const practicesList = g.practices.map(p => `<li>${p}</li>`).join('');
+      diseaseGuideR.innerHTML = `
+        <h3 style="color:#fff; font-size:20px; margin-top:8px;">${g.title}</h3>
+        <h4 style="color:#fff; margin:10px 0 4px;">How to Identify</h4>
+        <ul class="meta" style="margin:0 0 8px 18px; font-size:18px;">${identifyList}</ul>
+        <div class="meta" style="font-size:14px; opacity:.9; margin-bottom:10px;">Visual: ${g.visual}</div>
+        <h4 style="color:#fff; margin:10px 0 4px;">What to Do</h4>
+        <div class="meta" style="font-weight:700; font-size:18px;">${g.practicesTitle}</div>
+        <ul class="meta" style="margin:4px 0 0 18px; font-size:18px;">${practicesList}</ul>
+      `;
+    } else {
+      diseaseGuideR.innerHTML = '';
+    }
+    enterFocusMode();
+    inlineResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  newScanBtn?.addEventListener('click', () => {
+    inlineResult.style.display = 'none';
+    window.location.hash = '#classifier';
+  });
+  clearResultBtn?.addEventListener('click', () => {
+    inlineResult.style.display = 'none';
+  });
+
+  // Pick file manually
+  pickBtn.addEventListener('click', () => { enterFocusMode(); fileInput.click(); });
+  fileInput.addEventListener('change', () => { 
+    const file = fileInput.files[0]; 
+    if(isValidFile(file)){ 
+      setPreview(file); 
+      hideAlert(); 
+      enterFocusMode();
+    } 
+  });
+ // Clear button
+  clearBtn.addEventListener('click', () => { 
+    fileInput.value = ''; 
+    previewImg.src = ''; 
+    preview.style.display = 'none'; 
+    pickBtn.style.display = 'inline-flex';   // Show button again after clear
+    capturedFile = null;
+    hideAlert(); 
+    localStorage.removeItem('pgai:result'); 
+  });
+
+  async function startCamera(){
+    try{
+      if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+        // Fallback when getUserMedia is not available: use native camera via file input
+        const prevAccept = fileInput.getAttribute('accept') || 'image/*';
+        fileInput.setAttribute('accept', 'image/*;capture=camera');
+        fileInput.setAttribute('capture', 'environment');
+        const cleanup = () => {
+          fileInput.setAttribute('accept', prevAccept);
+          fileInput.removeAttribute('capture');
+          fileInput.removeEventListener('change', cleanup);
+        };
+        fileInput.addEventListener('change', cleanup);
+        showAlert('Opening camera via file picker…', '#1d4ed8');
+        fileInput.click();
+        return;
+      }
+      const isSecure = location.protocol === 'https:' || location.hostname === 'localhost';
+      if(!isSecure){
+        // Fallback: invoke native camera via file input on insecure origins (Android friendly)
+        const prevAccept = fileInput.getAttribute('accept') || 'image/*';
+        fileInput.setAttribute('accept', 'image/*;capture=camera');
+        fileInput.setAttribute('capture', 'environment');
+        const cleanup = () => {
+          fileInput.setAttribute('accept', prevAccept);
+          fileInput.removeAttribute('capture');
+          fileInput.removeEventListener('change', cleanup);
+        };
+        fileInput.addEventListener('change', cleanup);
+        showAlert('Opening camera via file picker…', '#1d4ed8');
+        fileInput.click();
+        return;
+      }
+      camStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } }
+      });
+      camera.srcObject = camStream;
+      cameraWrap.style.display = 'block';
+      hideAlert();
+    }catch(err){
+      console.error(err);
+      const msg = (err && err.name === 'NotAllowedError')
+        ? 'Camera permission denied. Please allow camera access in browser settings.'
+        : 'Unable to access camera on this device. Use file upload or HTTPS.';
+      showAlert(msg, '#b91c1c');
+    }
+  }
+
+  function stopCamera(){
+    if(camStream){
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    camera.srcObject = null;
+    cameraWrap.style.display = 'none';
+  }
+
+  cameraBtn.addEventListener('click', startCamera);
+  stopCamBtn.addEventListener('click', stopCamera);
+  barPick.addEventListener('click', () => pickBtn.click());
+  barCamera.addEventListener('click', () => cameraBtn.click());
+  barHistory.addEventListener('click', () => { window.location.href = '/history'; });
+
+  function enterFocusMode(){
+    document.body.classList.add('focus-only');
+    const cls = document.getElementById('classifier');
+    if(cls){ cls.style.display = 'block'; cls.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  }
+
+  // Enter focus mode when clicking Try Now
+  tryNowBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if(location.hash !== '#classifier') location.hash = '#classifier';
+    enterFocusMode();
+  });
+
+  // If user lands with #classifier in URL, keep focus mode
+  window.addEventListener('DOMContentLoaded', () => {
+    const how = document.getElementById('how');
+    const cls = document.getElementById('classifier');
+    if(location.hash === '#classifier'){
+      if(cls) cls.style.display = 'block';
+      enterFocusMode();
+    } else {
+      if(cls) cls.style.display = 'none';
+    }
+  });
+
+  snapBtn.addEventListener('click', async () => {
+    if(!camStream) return;
+    const canvas = document.createElement('canvas');
+    const w = camera.videoWidth || 640;
+    const h = camera.videoHeight || 480;
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(camera, 0, 0, w, h);
+    await new Promise(res => canvas.toBlob(b => {
+      const blob = b || new Blob([], {type:'image/jpeg'});
+      capturedFile = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
+      const url = URL.createObjectURL(blob);
+      previewImg.src = url;
+      preview.style.display = 'block';
+      pickBtn.style.display = 'none';
+      URL.revokeObjectURL(url);
+      res();
+    }, 'image/jpeg', 0.9));
+    showAlert('Captured image ready to predict.', '#1d4ed8');
+    stopCamera();
+  });
+
+    async function analyzeLeafFromFile(file){
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('soil', document.getElementById('soil').value);
+      formData.append('weather', document.getElementById('weather').value);
+
+      const res = await fetch('/api/predict', { method: 'POST', body: formData });
+      if (!res.ok) {
+        let msg = 'Prediction request failed.';
+        try{
+          const data = await res.json();
+          if (data && data.error) msg = data.error;
+        }catch(_){ /* ignore parse errors */ }
+        throw new Error(msg);
+      }
+      return await res.json();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = capturedFile || fileInput.files[0];
+      if (!file) { showAlert('Please attach an image or use camera.', '#b91c1c'); return; }
+      if(!isValidFile(file)) { showAlert('Unsupported file type', '#b91c1c'); return; }
+
+      predictBtn.disabled = true;
+      predictBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Predicting…';
+      showAlert('Sending image to server…');
+      try{
+        const result = await analyzeLeafFromFile(file);
+        showAlert('Prediction complete. Showing results…', '#1d4ed8');
+        showInlineResult(result);
+      }catch(err){
+        console.error(err);
+        showAlert(err?.message || 'Something went wrong.', '#b91c1c');
+      }finally{
+        predictBtn.disabled = false;
+        predictBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Predict';
+      }
+    });
+  </script>
+</body>
+</html>
